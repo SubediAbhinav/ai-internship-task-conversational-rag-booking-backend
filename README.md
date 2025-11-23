@@ -128,22 +128,22 @@ Edit .env to include your real GROQ_API_KEY. For local (non-Docker) development,
 
 env
 
-# Qdrant
+### Qdrant
 QDRANT_HOST=localhost
 QDRANT_PORT=6333
 QDRANT_COLLECTION=documents
 
-# SQLite
+### SQLite
 SQLITE_URL=sqlite:///./rag.db
 
-# Embeddings
+### Embeddings
 EMBED_MODEL=BAAI/bge-small-en-v1.5
 
-# Groq
+### Groq
 GROQ_API_KEY=your_real_groq_api_key_here
 GROQ_MODEL=llama-3.1-8b-instant
 
-# Redis
+### Redis
 REDIS_HOST=localhost
 REDIS_PORT=6379
 REDIS_DB=0
@@ -155,10 +155,10 @@ REDIS_DB=0
 python -m venv venv
 ```
 
-# Linux/macOS:
+### Linux/macOS:
 source venv/bin/activate
 
-# Windows:
+### Windows:
 venv\Scripts\activate
 
 pip install -r requirements.txt
