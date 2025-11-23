@@ -1,0 +1,25 @@
+# Ignore everything at the root by default
+/*
+
+# But keep these files/directories tracked:
+
+# Gitignore itself
+!.gitignore
+
+# Core app code
+!app/
+!app/**
+
+# Project metadata / docs
+!README.md
+!requirements.txt
+!.env.example
+
+# Docker-related
+!docker-compose.yml
+!Dockerfile
+
+# --- Ignore Python cache/bytecode inside app ---
+
+app/**/__pycache__/
+app/**/*.py[cod]
