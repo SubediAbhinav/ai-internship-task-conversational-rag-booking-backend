@@ -197,7 +197,7 @@ env
 
 QDRANT_HOST=qdrant
 REDIS_HOST=redis
-# Other values (GROQ_API_KEY, etc.) as before
+### Other values (GROQ_API_KEY, etc.) as before
 
 ### 5.2 Build and Start the Stack
 ```Bash
