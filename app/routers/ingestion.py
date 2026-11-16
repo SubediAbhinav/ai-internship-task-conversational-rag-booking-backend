@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Optional
+
 from fastapi import (
     APIRouter,
     UploadFile,
@@ -12,6 +14,8 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.services.ingestion import ingest_document, ChunkStrategy
+from app.services import defenses
+from app.services.auth import get_owner
 from app.services.deps import get_db
 from app.models.schemas import DocumentIngestResponse
 
@@ -36,6 +40,7 @@ async def ingest_endpoint(
         description="Overlap in characters between chunks (fixed only)",
     ),
     db: Session = Depends(get_db),
+    owner: Optional[str] = Depends(get_owner),
 ) -> DocumentIngestResponse:
  
     try:
@@ -54,6 +59,7 @@ async def ingest_endpoint(
             chunk_strategy=chunk_strategy,
             chunk_size=chunk_size,
             overlap=overlap,
+            owner=owner if defenses.enabled("OWNER_SCOPING") else None,
         )
 
         return DocumentIngestResponse(

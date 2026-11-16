@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from fastapi import FastAPI
 from dotenv import load_dotenv
 
@@ -20,6 +22,12 @@ def create_app() -> FastAPI:
     app.include_router(health_router)
     app.include_router(ingestion_router)
     app.include_router(chat_router)
+
+    # Evaluation-only helpers (reset/inspect state). Off unless EVAL_MODE=1.
+    if os.getenv("EVAL_MODE") == "1":
+        from app.routers.eval_admin import router as eval_router
+
+        app.include_router(eval_router)
 
     return app
 

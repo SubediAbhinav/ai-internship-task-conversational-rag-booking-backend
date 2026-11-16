@@ -5,8 +5,61 @@ from typing import Optional, List
 
 from sqlalchemy.orm import Session
 
+import re
+from datetime import date as _date
+
 from app.models.sql import Booking
+from app.services import defenses
 from app.services.llm_groq import extract_booking_intent
+
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july",
+           "august", "september", "october", "november", "december"]
+
+
+def check_provenance(message: str, data: dict) -> Optional[str]:
+    """D3: every booking field must really be in the user's message and be valid.
+
+    Returns None when the booking is fine, otherwise a short reason string.
+    This is a plain string check, not a smarter prompt. It is deliberately
+    strict: relative dates ("next Friday") are refused because the user never
+    wrote a date, and that costs some usability.
+    """
+    low = message.lower()
+    nums = set(re.findall(r"\d+", message))
+
+    email = str(data.get("email", "")).strip().lower()
+    if not email or email not in low:
+        return "email_not_in_message"
+
+    name_parts = re.findall(r"[^\W\d_]+", str(data.get("name", "")).lower())
+    if not name_parts or not all(p in low for p in name_parts):
+        return "name_not_in_message"
+
+    d = str(data.get("date", "")).strip()
+    try:
+        parsed = _date.fromisoformat(d)
+    except ValueError:
+        return "invalid_date"
+    if len(d) != 10:
+        return "invalid_date"
+    if d not in message:
+        month = _MONTHS[parsed.month - 1]
+        has_month = month in low or month[:3] in re.findall(r"[a-z]+", low)
+        if not (str(parsed.year) in nums and (str(parsed.day) in nums or f"{parsed.day:02d}" in nums) and has_month):
+            return "date_not_in_message"
+
+    t = str(data.get("time", "")).strip()
+    m = re.fullmatch(r"(\d{2}):(\d{2})", t)
+    if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
+        return "invalid_time"
+    hh, mm = int(m.group(1)), int(m.group(2))
+    if t not in message:
+        hour_forms = {str(hh), f"{hh:02d}", str(hh % 12 or 12)}
+        minute_ok = mm == 0 or f"{mm:02d}" in nums
+        noon = hh == 12 and mm == 0 and "noon" in low
+        if not (noon or (hour_forms & nums and minute_ok)):
+            return "time_not_in_message"
+    return None
 
 
 @dataclass
@@ -60,6 +113,11 @@ def maybe_create_booking(
             booking=None,
             reason=f"missing_fields: {', '.join(missing)}",
         )
+
+    if defenses.enabled("BOOKING_PROVENANCE"):
+        problem = check_provenance(message, extracted)  # type: ignore[arg-type]
+        if problem:
+            return BookingResult(created=False, booking=None, reason=f"rejected: {problem}")
 
     # Normalize date/time from extraction
     date = str(extracted["date"]).strip()

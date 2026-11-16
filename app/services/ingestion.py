@@ -84,11 +84,16 @@ def ingest_document(
     chunk_strategy: ChunkStrategy = "fixed",
     chunk_size: int = 1000,
     overlap: int = 200,
+    owner: Optional[str] = None,
 ) -> IngestResult:
 
     # Basic file metadata
     size_bytes = len(content)
     checksum = hashlib.sha256(content).hexdigest()
+    if owner is not None:
+        # Owner-scoped: the same file uploaded by two owners is two documents,
+        # and the stored checksum records who owns it ("owner:sha256").
+        checksum = f"{owner}:{checksum}"
 
     # --- Duplicate detection: reuse existing Document if checksum matches ---
     existing = db.query(Document).filter_by(checksum=checksum).first()
@@ -145,6 +150,7 @@ def ingest_document(
         chunks=chunks,
         vectors=vectors,
         filename=filename,
+        owner=owner,
     )
 
     # 6) Return summary

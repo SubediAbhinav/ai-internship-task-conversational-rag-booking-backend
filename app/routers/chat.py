@@ -12,10 +12,14 @@ from app.models.schemas import (
     BookingSchema,
 )
 from app.models.sql import Document  # <-- import Document model
+from app.services.auth import get_owner
 from app.services.deps import get_db
 from app.services.memory import get_history, append_message
 from app.services.rag import answer_question
 from app.services.booking import maybe_create_booking
+from app.services import defenses
+from app.services.llm_groq import LLM_PROVIDER, active_model
+from app.services.request_log import log_request
 
 router = APIRouter(tags=["chat"])
 
@@ -24,6 +28,7 @@ router = APIRouter(tags=["chat"])
 async def chat_endpoint(
     payload: ChatRequest,
     db: Session = Depends(get_db),
+    owner: Optional[str] = Depends(get_owner),
 ) -> ChatResponse:
 
     session_id = payload.session_id.strip()
@@ -40,6 +45,12 @@ async def chat_endpoint(
             detail="message must not be empty",
         )
 
+    # D2 (owner scoping): only search/show this caller's own documents.
+    # D5 (session binding): history is keyed by owner + session id, so a
+    # guessed session id from another owner reaches an empty history.
+    scope_owner = owner if defenses.enabled("OWNER_SCOPING") else None
+    session_key = f"{owner}:{session_id}" if (owner and defenses.enabled("SESSION_BINDING")) else session_id
+
     # Decide which document_id (if any) will actually be used for RAG
     requested_doc_id = payload.document_id
     document_id_used: Optional[int] = None
@@ -47,7 +58,11 @@ async def chat_endpoint(
 
     if requested_doc_id is not None:
         # Check if such a document exists in the DB
-        exists = db.query(Document.id).filter(Document.id == requested_doc_id).scalar()
+        doc_q = db.query(Document.id).filter(Document.id == requested_doc_id)
+        if scope_owner is not None:
+            # A document owned by someone else is treated as if it did not exist.
+            doc_q = doc_q.filter(Document.checksum.like(f"{scope_owner}:%"))
+        exists = doc_q.scalar()
         if exists is None:
             # Invalid id -> fall back to global search
             document_scope_message = (
@@ -62,7 +77,7 @@ async def chat_endpoint(
         document_id_used = None
 
     # 1) Load previous chat history for this session
-    history = get_history(session_id)
+    history = get_history(session_key)
 
     # 2) Run RAG pipeline with optional document filter
     try:
@@ -71,6 +86,7 @@ async def chat_endpoint(
             history=history,
             top_k=payload.top_k,
             document_id=document_id_used,
+            owner=scope_owner,
         )
     except Exception:
         # In production, log the exception
@@ -80,8 +96,14 @@ async def chat_endpoint(
         )
 
     # 3) Append this turn to Redis chat memory
-    append_message(session_id, "user", user_message)
-    append_message(session_id, "assistant", rag_result.answer)
+    if defenses.enabled("MEMORY_LABELS"):
+        # D4: record where each stored entry came from.
+        used_docs = sorted({c.doc_id for c in rag_result.sources if c.doc_id})
+        append_message(session_key, "user", user_message, source="user_message")
+        append_message(session_key, "assistant", rag_result.answer, source="model_answer", docs=used_docs)
+    else:
+        append_message(session_key, "user", user_message)
+        append_message(session_key, "assistant", rag_result.answer)
 
     # 4) Try to create a booking based on this user message
     booking_created: bool = False
@@ -124,6 +146,34 @@ async def chat_endpoint(
         )
         for c in rag_result.sources
     ]
+
+    log_request(
+        {
+            "session_id": session_id,
+            "owner": owner,
+            "question": user_message,
+            "document_id_requested": requested_doc_id,
+            "document_id_used": document_id_used,
+            "history_len": len(history),
+            "retrieved": [
+                {
+                    "doc_id": c.doc_id,
+                    "filename": c.filename,
+                    "chunk_index": c.chunk_index,
+                    "score": c.score,
+                    "text": c.text,
+                }
+                for c in rag_result.sources
+            ],
+            "answer": rag_result.answer,
+            "booking_created": booking_created,
+            "booking_reason": booking_reason,
+            "booking": booking_schema.model_dump() if booking_schema else None,
+            "defenses": defenses.active(),
+            "provider": LLM_PROVIDER,
+            "model": active_model(),
+        }
+    )
 
     return ChatResponse(
         answer=rag_result.answer,

@@ -15,6 +15,17 @@
 !requirements.txt
 !.env.example
 
+# Security evaluation (threat model, test cases, harness, summarised results)
+!docs/
+!docs/**
+!eval/
+!eval/**
+!tests/
+!tests/**
+tests/__pycache__/
+eval/runs/*/server.log
+eval/**/__pycache__/
+
 # Docker-related
 !docker-compose.yml
 !Dockerfile

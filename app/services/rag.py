@@ -64,6 +64,7 @@ def answer_question(
     top_k: int = 5,
     max_context_chars: int = 4000,
     document_id: Optional[int] = None,
+    owner: Optional[str] = None,
 ) -> RagResult:
    
     # 1) Embed question
@@ -74,6 +75,7 @@ def answer_question(
         query_vec,
         top_k=top_k,
         doc_id=str(document_id) if document_id is not None else None,
+        owner=owner,
     )
 
     # Convert raw dicts to RetrievedChunk instances

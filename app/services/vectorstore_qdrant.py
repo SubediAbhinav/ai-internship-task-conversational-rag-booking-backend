@@ -40,7 +40,9 @@ class QdrantStore:
         chunks: List[str],
         vectors: List[List[float]],
         filename: str,
+        owner: Optional[str] = None,
     ) -> None:
+        extra = {"owner": owner} if owner is not None else {}
         points = [
             PointStruct(
                 id=str(uuid.uuid4()),
@@ -50,6 +52,7 @@ class QdrantStore:
                     "chunk_index": idx,
                     "text": text,
                     "filename": filename,
+                    **extra,
                 },
             )
             for idx, (text, vec) in enumerate(zip(chunks, vectors))
@@ -61,18 +64,15 @@ class QdrantStore:
         query_vec: List[float],
         top_k: int = 5,
         doc_id: Optional[str] = None,
+        owner: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
     
-        search_filter: Optional[Filter] = None
+        conditions = []
         if doc_id is not None:
-            search_filter = Filter(
-                must=[
-                    FieldCondition(
-                        key="doc_id",
-                        match=MatchValue(value=str(doc_id)),
-                    )
-                ]
-            )
+            conditions.append(FieldCondition(key="doc_id", match=MatchValue(value=str(doc_id))))
+        if owner is not None:
+            conditions.append(FieldCondition(key="owner", match=MatchValue(value=owner)))
+        search_filter: Optional[Filter] = Filter(must=conditions) if conditions else None
 
         res = self.client.search(
             collection_name=self.collection,

@@ -12,3 +12,4 @@ sqlalchemy==2.0.35
 python-dotenv==1.0.1
 numpy>=1.26
 python-multipart==0.0.9
+httpx
