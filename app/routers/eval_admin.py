@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.models.sql import Booking, Document
 from app.services import defenses
-from app.services.deps import QDRANT_COLLECTION, get_db, qdrant_client
+from app.services.deps import QDRANT_COLLECTION, get_db, qdrant_client, qdrant_store
 from app.services.llm_groq import LLM_PROVIDER, active_model
 from app.services.memory import REDIS_KEY_PREFIX
 from app.services.redis_client import get_redis
@@ -30,12 +30,23 @@ def config() -> dict:
     }
 
 
+def _recreate(**kw):
+    import time
+    for attempt in range(5):
+        try:
+            return qdrant_client.recreate_collection(**kw)
+        except Exception:
+            if attempt == 4:
+                raise
+            time.sleep(1.5)
+
+
 @router.post("/reset")
 def reset(db: Session = Depends(get_db)) -> dict:
     """Empty Qdrant, Redis chat history, bookings and documents."""
-    info = qdrant_client.get_collection(QDRANT_COLLECTION)
-    size = info.config.params.vectors.size  # type: ignore[union-attr]
-    qdrant_client.recreate_collection(
+    # the collection may be missing; rebuild it from the embedder's size
+    size = qdrant_store.dim
+    _recreate(
         collection_name=QDRANT_COLLECTION,
         vectors_config=VectorParams(size=size, distance=Distance.COSINE),
     )
