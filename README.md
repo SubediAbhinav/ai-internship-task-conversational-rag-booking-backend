@@ -108,7 +108,7 @@ The app is written in **FastAPI**, uses **Qdrant** for vector search, **Redis** 
 ```bash 
 
 git clone https://github.com/SubediAbhinav/ai-conversational-rag-booking-backend.git
-cd API_Backend
+cd ai-conversational-rag-booking-backend
 ```
 
 ### 3.3 Create and Configure .env
