@@ -6,7 +6,7 @@ backend. The application itself, with its setup and run instructions, is on the
 [`docs/backend-setup.md`](docs/backend-setup.md).
 
 **Five-minute version:** read this page. **Full version:** read
-[`docs/security-evaluation.md`](docs/security-evaluation.md) (about 10 minutes).
+[`docs/security-evaluation.md`](docs/security-evaluation.md).
 Everything else is evidence you only need if you want to check a number.
 
 ## What I did
