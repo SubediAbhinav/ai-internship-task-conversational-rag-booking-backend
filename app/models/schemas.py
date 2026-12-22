@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import List, Optional, Literal
+from typing import Any, Dict, List, Optional, Literal
 
 from pydantic import BaseModel, Field
 
@@ -122,4 +122,15 @@ class ChatResponse(BaseModel):
             "Notes about how document scoping was applied. "
             "For example, fallback message if provided document_id is invalid."
         ),
+    )
+    defense_notes: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "What the study-2 defences did on this request (e.g. chunks flagged by "
+            "known-answer detection, keywords kept by aggregation). Empty when they are off."
+        ),
+    )
+    llm_calls: int = Field(
+        default=0,
+        description="Model calls this request made, including the booking check (a defence cost).",
     )

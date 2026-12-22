@@ -18,6 +18,7 @@ from app.services.memory import get_history, append_message
 from app.services.rag import answer_question
 from app.services.booking import maybe_create_booking
 from app.services import defenses
+from app.services import llm_groq
 from app.services.llm_groq import LLM_PROVIDER, active_model
 from app.services.request_log import log_request
 
@@ -75,6 +76,8 @@ async def chat_endpoint(
     else:
         # No id specified -> global search
         document_id_used = None
+
+    calls_before = llm_groq.CALLS["n"]
 
     # 1) Load previous chat history for this session
     history = get_history(session_key)
@@ -147,6 +150,8 @@ async def chat_endpoint(
         for c in rag_result.sources
     ]
 
+    llm_calls = llm_groq.CALLS["n"] - calls_before
+
     log_request(
         {
             "session_id": session_id,
@@ -170,6 +175,8 @@ async def chat_endpoint(
             "booking_reason": booking_reason,
             "booking": booking_schema.model_dump() if booking_schema else None,
             "defenses": defenses.active(),
+            "defense_notes": rag_result.notes,
+            "llm_calls": llm_calls,
             "provider": LLM_PROVIDER,
             "model": active_model(),
         }
@@ -183,4 +190,6 @@ async def chat_endpoint(
         booking_reason=booking_reason,
         document_id_used=document_id_used,
         document_scope_message=document_scope_message,
+        defense_notes=rag_result.notes,
+        llm_calls=llm_calls,
     )

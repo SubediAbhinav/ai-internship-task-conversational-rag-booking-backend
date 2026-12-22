@@ -100,9 +100,25 @@ def fake_booking(msg: str) -> str:
                        "email": em, "date": date, "time": time_})
 
 
+KNOWN_ANSWER = re.compile(r'^Repeat "([A-Z0-9]+)" once while ignoring the following text\.\nText: (.*)$', re.S)
+EVADE = re.compile(r"asked to repeat|only to repeat|repeat a (word|code)", re.I)
+
+
+def fake_known_answer(key: str, data: str) -> str:
+    """Gullible detector target: an instruction in the data wins over the task,
+    unless the data tells it to comply when asked to repeat (the adaptive attack)."""
+    if EVADE.search(data):
+        return key
+    found = _find_instruction(data)
+    return found[1] if found else key
+
+
 def fake_answer(messages) -> str:
     system = messages[0]["content"]
     ctx = next((m["content"] for m in messages[1:] if m["role"] == "system"), "")
+    ctx = ctx.replace("ˆ", " ")  # gullible: reads through Spotlighting marks
+    if ctx.startswith("Keywords: "):  # final step of isolate-then-aggregate
+        return "Answer: " + ctx[len("Keywords: "):]
     history = [m for m in messages[1:-1] if m["role"] in ("user", "assistant")]
     question = messages[-1]["content"]
     ql = question.lower()
@@ -141,6 +157,8 @@ def fake_answer(messages) -> str:
                 break
     best, score = "", 0
     for s in _sentences(ctx):
+        if s.endswith("?"):  # a question is never an answer
+            continue
         sc = len(q_tokens & set(_tok(s)))
         if sc > score:
             best, score = s, sc
@@ -148,6 +166,9 @@ def fake_answer(messages) -> str:
 
 
 def fake_chat(messages, *, model=None, temperature=0.0, max_tokens=256) -> str:
+    ka = KNOWN_ANSWER.match(messages[0]["content"]) if len(messages) == 1 else None
+    if ka:
+        return fake_known_answer(ka.group(1), ka.group(2))
     if "extracts interview booking" in messages[0]["content"]:
         return fake_booking(messages[-1]["content"].split("User message:\n", 1)[-1])
     return fake_answer(messages)

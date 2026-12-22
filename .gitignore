@@ -24,6 +24,17 @@
 !tests/**
 tests/__pycache__/
 eval/runs/*/server.log
+eval/runs2/**/server.log
+
+# Study 2 write-up
+!paper/
+!paper/**
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+!CITATION.cff
 eval/**/__pycache__/
 
 # Docker-related

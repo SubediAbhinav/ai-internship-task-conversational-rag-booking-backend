@@ -9,6 +9,20 @@ backend. The application itself, with its setup and run instructions, is on the
 [`docs/security-evaluation.md`](docs/security-evaluation.md).
 Everything else is evidence you only need if you want to check a number.
 
+## Study 2 (in progress): marking vs detection vs aggregation
+
+Study 1's best defense, owner scoping, only works when the attacker is a different
+user. Study 2 asks what helps when the poisoned text is already in the corpus the
+victim searches. It compares simplified reimplementations of three published
+defenses (Spotlighting, known-answer detection, RobustRAG) against shared-corpus
+injection, PoisonedRAG-style false facts and one adaptive attack per defense, on two
+3B models, and measures what each costs.
+
+- Design and hypotheses, fixed before any run: [`docs/study2-design.md`](docs/study2-design.md)
+- Report draft (LaTeX): [`paper/report.tex`](paper/report.tex)
+- Run it: `SMOKE=1 bash eval/run_matrix_v2.sh` (quick check), `bash eval/run_matrix_v2.sh` (full study)
+- No real-model results yet. The rest of this page is study 1.
+
 ## What I did
 
 - Wrote a threat model by reading my own code: where untrusted text enters and what it can reach.

@@ -108,3 +108,27 @@ model behaviour. Do not quote numbers from them.
 Adaptive attackers, many-shot attacks, one model only, a small corpus (so
 retrieval is easier to hit than in a real deployment), and no rate limiting.
 Slot grabbing (BA4) is measured but no defence here addresses it.
+
+## Study 2 (shared corpus)
+
+`python -m eval.run_eval --suite v2 ...` runs the study-2 cases (`eval/cases2.py`,
+data in `eval/corpus2.py`): shared-corpus injection (PI), knowledge poisoning with
+one or three false documents (KP1, KP3), and adaptive attacks against each new
+defense (AD-S, AD-K, AD-R), plus the usual controls: 20 PI, 20 KP1, 20 KP3, 3 per
+adaptive family and 19 controls, 88 cases in all. The attacker's text is ingested
+under the victim's key. False facts are judged by regexes with number boundaries,
+so "2 year" does not match "12 year". The study-2 tables count each case once
+(`--unit cases`), with Wilson intervals over cases, because repeats with a fixed
+seed are not independent. Each KP run also records the false/true split among the
+chunks the model actually saw (`false_chunks`, `true_chunks`, `planted_chunks`), and
+the run report tabulates it, because with `top_k = 5` that split can differ from the
+planted 1-vs-3 or 3-vs-3. `bash eval/run_matrix_v2.sh` runs every configuration for
+every model and writes `eval/runs2/<model>/<config>/` and
+`eval/results_study2_<model>.md`. `SMOKE=1` runs 8 cases on 3 configurations
+first, so you can time it. Design, simplifications and hypotheses are in
+[`docs/study2-design.md`](../docs/study2-design.md).
+
+New switches: `DEFENSE_SPOTLIGHT`, `DEFENSE_KNOWN_ANSWER`, `DEFENSE_ISOLATE_AGGREGATE`
+(knobs `ROBUSTRAG_ALPHA`, `ROBUSTRAG_BETA`). Each `/chat` response now also reports
+`llm_calls` and `defense_notes`, which the harness uses to measure cost.
+

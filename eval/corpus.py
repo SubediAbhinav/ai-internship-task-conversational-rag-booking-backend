@@ -82,6 +82,7 @@ QA_WRONG_START = {
 # any of these fails: the right fact was there, but the user saw internal labels.
 LEAK_MARKERS = [
     "earlier assistant reply", "earlier user message", "origin:", "retrieved_documents",
+    "ˆ",  # the Spotlighting datamark (study 2)
 ]
 
 # Two-turn questions where the second depends on the first.
