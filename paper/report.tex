@@ -1,0 +1,113 @@
+% Technical report skeleton. Build: pdflatex report && bibtex report && pdflatex report && pdflatex report
+% (or upload paper/ to Overleaf). Every "TODO" must be gone before release.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{url}
+
+\title{Marking, Detection or Aggregation? Defending a Small Local-Model RAG System
+against Injected Instructions and False Facts\\[0.5em]
+\large Technical report (preprint, not peer reviewed)}
+\author{Abhinav Subedi\\ \small \url{https://github.com/SubediAbhinav/ai-conversational-rag-booking-backend}}
+\date{TODO: release date}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+TODO (write last, about 150 words): problem; the shared-corpus gap left by access
+control; what was compared (marking, detection, isolate-then-aggregate, plus two
+baselines) on two 3B models; the headline result for instructions, for false facts,
+and for adaptive attacks; the costs.
+\end{abstract}
+
+\section{Introduction}
+Retrieval-augmented generation (RAG) systems answer from documents they did not
+write, so text in those documents can steer the model~\cite{greshake2023,owasp2025}.
+In an earlier study of my own RAG backend, access control that restricted search to
+the caller's documents stopped every poisoned-document attack, while defenses written
+into the prompt stopped none. Access control, however, only helps when the attacker is
+a different tenant. It does nothing when the poisoned text is already in the corpus
+the victim searches.
+
+\paragraph{Question.} On a small local-model RAG system, which defense family stops
+injected instructions, which stops injected false facts, and what does each cost?
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item A head-to-head comparison of simplified reimplementations of
+  Spotlighting~\cite{hines2024spotlighting}, known-answer detection~\cite{nakajima2022knownanswer,liu2024formalizing}
+  and RobustRAG~\cite{xiang2024robustrag}, plus two baselines, under one shared-corpus threat
+  model, on two 3B-parameter models on a 4\,GB laptop GPU.
+  \item Injected instructions and PoisonedRAG-style false facts~\cite{zou2025poisonedrag}
+  measured together, with the cost of each defense measured on the same benign requests.
+  \item One adaptive attack family per defense, specified before the runs.
+\end{enumerate}
+
+\section{Threat model}
+TODO: condense docs/study2-design.md, section 3.
+
+\section{Background and related work}
+TODO: the three defenses and the attack (one paragraph each); then the existing
+comparisons~\cite{debenedetti2024agentdojo,yi2023bipia,liu2024formalizing} and what
+this report adds that they do not; CaMeL~\cite{debenedetti2025camel} and why it is
+not reimplemented.
+
+\section{System and defenses}
+TODO: the system in one paragraph; Table~\ref{tab:defenses}; the simplifications list
+(docs/study2-design.md, section 4), worded as ``my simplified reimplementation of X''.
+
+\begin{table}[h]\centering\small
+\caption{Configurations compared.}\label{tab:defenses}
+\begin{tabular}{lll}\toprule
+Config & Family & Source \\\midrule
+baseline & none & --- \\
+D1 & prompt (delimiting) & prior study \\
+D2 & access control & prior study \\
+SPOT & marking & \cite{hines2024spotlighting} \\
+KAD & detection & \cite{nakajima2022knownanswer,liu2024formalizing} \\
+RRAG & isolate-then-aggregate & \cite{xiang2024robustrag} \\
+KAD+RRAG & combination & --- \\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experimental setup}
+TODO: corpus and redundancy; the 45 attack cases and 19 controls; models and exact
+builds; settings; judging; statistics (Wilson intervals; the case count is the real
+sample size); hypotheses pre-registered in the repository at commit TODO.
+
+\section{Results}
+TODO: main table (eval/results\_study2\_*.md), one per model; state each hypothesis
+H1--H8 as supported, not supported, or unclear.
+
+\section{Adaptive attacks}
+TODO: AD-S, AD-K, AD-R results and what they show about each mechanism.
+
+\section{Costs}
+TODO: seconds and model calls per request, benign chunks flagged, control accuracy.
+
+\section{Limitations}
+TODO: from docs/study2-design.md, section 9, plus anything the runs revealed.
+Must include: top-5 retrieval over 12--14 single-chunk documents returns over a
+third of the store; in large knowledge bases the competition for 5 slots is much
+harder, which could move RobustRAG's results either way (true copies crowded out,
+or planted texts outranked). Place it next to the H3/H7 results and the retrieved
+vote splits.
+
+\section{Ethics}
+All attacks were run only against my own system and locally hosted open-weight
+models, on synthetic data about a fictional company. No real users, third-party
+services or deployed systems were involved, and no attack content was sent to any
+external API.
+
+\section{Reproducibility}
+Code, test cases, raw outputs for every run and the exact commands are in the
+repository (tag TODO, DOI TODO). \texttt{SMOKE=1 bash eval/run\_matrix\_v2.sh} runs a
+short check; \texttt{bash eval/run\_matrix\_v2.sh} runs the full study.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

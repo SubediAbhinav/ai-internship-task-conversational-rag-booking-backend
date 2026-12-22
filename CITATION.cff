@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Marking, Detection or Aggregation? Defending a Small Local-Model RAG System against Injected Instructions and False Facts"
+authors:
+  - family-names: Subedi
+    given-names: Abhinav
+repository-code: "https://github.com/SubediAbhinav/ai-conversational-rag-booking-backend"
+license: "TODO: choose a license (e.g. MIT) and add a LICENSE file"
+version: "0.1.0"
+date-released: "TODO: YYYY-MM-DD"
+# After the Zenodo release, add:
+# doi: "10.5281/zenodo.XXXXXXX"
