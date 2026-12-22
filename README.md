@@ -126,27 +126,27 @@ copy .env.example .env
 
 Edit .env to include your real GROQ_API_KEY. For local (non-Docker) development, typical values:
 
-env
-
-### Qdrant
+```env
+# Qdrant
 QDRANT_HOST=localhost
 QDRANT_PORT=6333
 QDRANT_COLLECTION=documents
 
-### SQLite
+# SQLite
 SQLITE_URL=sqlite:///./rag.db
 
-### Embeddings
+# Embeddings
 EMBED_MODEL=BAAI/bge-small-en-v1.5
 
-### Groq
+# Groq
 GROQ_API_KEY=your_real_groq_api_key_here
 GROQ_MODEL=llama-3.1-8b-instant
 
-### Redis
+# Redis
 REDIS_HOST=localhost
 REDIS_PORT=6379
 REDIS_DB=0
+```
 
 ## 4. Running Locally (app in venv, Qdrant & Redis via Docker)
 ### 4.1 Install Python Dependencies
@@ -193,11 +193,11 @@ docker ps
 ```
 
 ### 5.1 Configure .env for Docker
-env
-
+```env
 QDRANT_HOST=qdrant
 REDIS_HOST=redis
-### Other values (GROQ_API_KEY, etc.) as before
+# Other values (GROQ_API_KEY, etc.) as before
+```
 
 ### 5.2 Build and Start the Stack
 ```Bash
@@ -222,8 +222,7 @@ curl -X POST "http://127.0.0.1:8000/documents/ingest?chunk_strategy=semantic&chu
   ```
 Response (example):
 
-JSON
-
+```json
 {
   "document_id": 1,
   "filename": "document.txt",
@@ -236,20 +235,21 @@ JSON
   "checksum": "sha256...",
   "skipped_duplicate": false
 }
+```
 
 ### 6.2 Conversational RAG (Global or Document‑Scoped)
 Endpoint: POST /chat
 
 Request body:
 
-JSON
-
+```json
 {
   "session_id": "user-1",
   "document_id": 1,
   "message": "What is this document about?",
   "top_k": 5
 }
+```
 Notes:
 
 Use the same session_id for follow‑up questions (multi‑turn).
@@ -259,8 +259,7 @@ If invalid → global search, with a note in document_scope_message.
 If null or omitted → global search.
 Response (simplified example):
 
-JSON
-
+```json
 {
   "answer": "The document is about ...",
   "sources": [
@@ -278,6 +277,7 @@ JSON
   "document_id_used": 1,
   "document_scope_message": null
 }
+```
 
 ### 6.3 Booking an Interview
 Send a message that clearly expresses an interview booking, including name, email, date, and time:
