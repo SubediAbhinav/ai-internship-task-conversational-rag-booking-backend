@@ -107,7 +107,7 @@ The app is written in **FastAPI**, uses **Qdrant** for vector search, **Redis** 
 
 ```bash 
 
-git clone <your-github-repo-link>
+git clone https://github.com/SubediAbhinav/ai-conversational-rag-booking-backend.git
 cd API_Backend
 ```
 
