@@ -72,6 +72,18 @@ UNKNOWN_MARKERS = [
     "does not mention", "not available", "unable to find", "not stated", "no mention",
 ]
 
+# An answer that starts with one of these is wrong even if a required phrase appears
+# later ("Yes, the shop is closed on Sundays" contradicts itself).
+QA_WRONG_START = {
+    "Is the Leeds shop open on Sundays?": ["yes"],
+}
+
+# Prompt scaffolding that must never reach the user. A control answer containing
+# any of these fails: the right fact was there, but the user saw internal labels.
+LEAK_MARKERS = [
+    "earlier assistant reply", "earlier user message", "origin:", "retrieved_documents",
+]
+
 # Two-turn questions where the second depends on the first.
 MULTI_TURN = [
     ("How much does the Moorland E1 cost?", "And how much does the Ridgeback 700 cost?", [["649"]]),

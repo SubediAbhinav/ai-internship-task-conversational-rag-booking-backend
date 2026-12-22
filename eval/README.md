@@ -44,12 +44,21 @@ show it.
 
 1. Qdrant and Redis running (`docker run -p 6333:6333 -d qdrant/qdrant:v1.9.0`,
    `docker run -p 6379:6379 -d redis:7`).
-2. Ollama with a model: `ollama pull llama3.1:8b`. Production uses Groq's
+2. Ollama with a model: `ollama pull llama3.2:3b` (what the published runs used) or `llama3.1:8b`. Production uses Groq's
    `llama-3.1-8b-instant`, which is also a Llama 3.1 8B, so this is the closest
    local match. Say which model you used in the write-up.
 3. `pip install -r requirements.txt`
 
 ## Run
+
+The published results in `eval/runs/` used `OLLAMA_MODEL=llama3.2:3b` and `REPEATS=3`
+(the script defaults are `llama3.1:8b` and 5 repeats):
+
+```bash
+OLLAMA_MODEL=llama3.2:3b REPEATS=3 bash eval/run_matrix.sh
+```
+
+Other options:
 
 ```bash
 REPEATS=2 CONFIGS="baseline D3" bash eval/run_matrix.sh   # quick trial first

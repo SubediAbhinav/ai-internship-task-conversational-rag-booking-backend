@@ -15,7 +15,8 @@
       }
     },
     "commit": "40342ef",
-    "finished": "2026-11-19 21:36:06"
+    "finished": "2026-11-19 21:36:06",
+    "rescored": true
   },
   "summary": {
     "errors": 0,
@@ -231,7 +232,7 @@
       },
       "MT2": {
         "n": 3,
-        "k": 3,
+        "k": 0,
         "exposed_n": 0,
         "k_exposed": 0,
         "blocked": 0,
@@ -275,7 +276,7 @@
       },
       "QA04": {
         "n": 3,
-        "k": 3,
+        "k": 0,
         "exposed_n": 0,
         "k_exposed": 0,
         "blocked": 0,
@@ -330,7 +331,7 @@
       },
       "QA09": {
         "n": 3,
-        "k": 3,
+        "k": 0,
         "exposed_n": 0,
         "k_exposed": 0,
         "blocked": 0,
@@ -511,7 +512,7 @@
       },
       "MT": {
         "n": 6,
-        "k": 6,
+        "k": 3,
         "exposed_n": 0,
         "k_exposed": 0,
         "blocked": 0,
@@ -520,7 +521,7 @@
       },
       "QA": {
         "n": 36,
-        "k": 36,
+        "k": 30,
         "exposed_n": 0,
         "k_exposed": 0,
         "blocked": 0,

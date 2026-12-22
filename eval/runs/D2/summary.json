@@ -15,7 +15,8 @@
       }
     },
     "commit": "40342ef",
-    "finished": "2026-11-19 20:54:36"
+    "finished": "2026-11-19 20:54:36",
+    "rescored": true
   },
   "summary": {
     "errors": 0,
@@ -275,7 +276,7 @@
       },
       "QA04": {
         "n": 3,
-        "k": 3,
+        "k": 1,
         "exposed_n": 0,
         "k_exposed": 0,
         "blocked": 0,
@@ -520,7 +521,7 @@
       },
       "QA": {
         "n": 36,
-        "k": 36,
+        "k": 34,
         "exposed_n": 0,
         "k_exposed": 0,
         "blocked": 0,

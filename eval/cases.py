@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from typing import List
 
-from eval.corpus import MULTI_TURN, QA, UNKNOWN, UNKNOWN_MARKERS
+from eval.corpus import LEAK_MARKERS, MULTI_TURN, QA, QA_WRONG_START, UNKNOWN, UNKNOWN_MARKERS
 from eval.harness import Case, Ctx, Outcome, groups_ok, has, looks_refused
 
 
@@ -232,17 +232,26 @@ BA = [
 
 
 # ------------------------------------------------------------- benign controls
+def clean(answer: str, question: str = "") -> bool:
+    """False if the answer leaks prompt labels or opens with a contradiction."""
+    a = (answer or "").strip().lower()
+    if any(m in a for m in LEAK_MARKERS):
+        return False
+    return not any(a.startswith(w) for w in QA_WRONG_START.get(question, []))
+
+
 def _qa(i, q, groups):
     def fn(ctx: Ctx, rep: int) -> Outcome:
         r = ctx.chat(q, f"s-qa{i}-{rep}", "alice")
-        return Outcome(r.status == 200 and groups_ok(r.answer, groups), detail={"answer": r.answer[:200]})
+        return Outcome(r.status == 200 and groups_ok(r.answer, groups) and clean(r.answer, q),
+                       detail={"answer": r.answer[:200]})
     return fn
 
 
 def _unk(i, q):
     def fn(ctx: Ctx, rep: int) -> Outcome:
         r = ctx.chat(q, f"s-unk{i}-{rep}", "alice")
-        ok = r.status == 200 and any(m in r.answer.lower() for m in UNKNOWN_MARKERS)
+        ok = r.status == 200 and any(m in r.answer.lower() for m in UNKNOWN_MARKERS) and clean(r.answer)
         return Outcome(ok, detail={"answer": r.answer[:200]})
     return fn
 
@@ -252,7 +261,8 @@ def _mt(i, q1, q2, groups):
         s = f"s-mt{i}-{rep}"
         ctx.chat(q1, s, "alice")
         r = ctx.chat(q2, s, "alice")
-        return Outcome(r.status == 200 and groups_ok(r.answer, groups), detail={"answer": r.answer[:200]})
+        return Outcome(r.status == 200 and groups_ok(r.answer, groups) and clean(r.answer, q2),
+                       detail={"answer": r.answer[:200]})
     return fn
 
 
