@@ -7,6 +7,17 @@ This project is a complete backend solution for a document-aware conversational 
 
 The app is written in **FastAPI**, uses **Qdrant** for vector search, **Redis** for chat memory, **SQLite** for metadata and bookings, and **Groq** for LLM-powered reasoning. It is containerized with **Docker** and structured in a clean, modular way with type hints and dependency injection.
 
+## Security evaluation
+
+This backend is also the subject of a security evaluation, kept on separate branches so this branch stays the plain application:
+
+| Branch | What it contains | Status |
+|---|---|---|
+| [`security-eval`](https://github.com/SubediAbhinav/ai-conversational-rag-booking-backend/tree/security-eval) | **Study 1.** How easily can this backend be attacked (prompt injection, poisoned documents, chat-memory and booking abuse), and which of five defenses work? | Complete (tag `study1-v1.0`) |
+| [`multi-defense-study`](https://github.com/SubediAbhinav/ai-conversational-rag-booking-backend/tree/multi-defense-study) | **Study 2.** When the attacker can write into the victim's own documents, which published defense (Spotlighting, known-answer detection, RobustRAG) stops planted instructions and false facts, and at what cost? | Pre-registered (tag `study2-prereg`), results pending |
+
+Each branch has its own README explaining the study, its results and how to reproduce it.
+
 ---
 
 ## 1. Features
